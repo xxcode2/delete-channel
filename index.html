@@ -1,0 +1,1039 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digital Purge</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&amp;family=Outfit:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
+  <style>
+html, body { height: 100%; margin: 0; }
+* { box-sizing: border-box; }
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pulse-glow { 0%, 100% { box-shadow: 0 0 20px rgba(220,38,38,0.3); } 50% { box-shadow: 0 0 40px rgba(220,38,38,0.6); } }
+@keyframes glitch1 { 0% { clip-path: inset(20% 0 60% 0); transform: translate(-3px, 2px); } 20% { clip-path: inset(60% 0 10% 0); transform: translate(3px, -2px); } 40% { clip-path: inset(40% 0 30% 0); transform: translate(-2px, 3px); } 60% { clip-path: inset(10% 0 70% 0); transform: translate(2px, -3px); } 80% { clip-path: inset(80% 0 5% 0); transform: translate(-3px, 2px); } 100% { clip-path: inset(5% 0 80% 0); transform: translate(3px, -2px); } }
+@keyframes confetti-fall { 0% { transform: translateY(-100%) rotate(0deg); opacity: 1; } 100% { transform: translateY(800px) rotate(720deg); opacity: 0; } }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); } 20%, 40%, 60%, 80% { transform: translateX(4px); } }
+@keyframes scanner { 0% { top: 0; } 100% { top: 100%; } }
+@keyframes typing { from { width: 0; } to { width: 100%; } }
+@keyframes blink { 50% { border-color: transparent; } }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+.fade-up { animation: fadeUp 0.6s ease both; }
+.fade-up-d1 { animation: fadeUp 0.6s 0.1s ease both; }
+.fade-up-d2 { animation: fadeUp 0.6s 0.2s ease both; }
+.fade-up-d3 { animation: fadeUp 0.6s 0.3s ease both; }
+.fade-up-d4 { animation: fadeUp 0.6s 0.4s ease both; }
+.pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+.shake { animation: shake 0.5s ease; }
+.float-anim { animation: float 3s ease-in-out infinite; }
+
+.confetti-piece {
+  position: fixed;
+  width: 10px;
+  height: 10px;
+  top: -20px;
+  z-index: 9999;
+  animation: confetti-fall linear forwards;
+}
+
+.glitch-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+}
+.glitch-overlay::before, .glitch-overlay::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(220, 38, 38, 0.1);
+  animation: glitch1 0.3s linear infinite;
+}
+.glitch-overlay::after {
+  background: rgba(0, 200, 255, 0.1);
+  animation-delay: 0.15s;
+  animation-direction: reverse;
+}
+
+.progress-bar-fill {
+  transition: width 0.3s ease;
+  background: linear-gradient(90deg, #dc2626, #f87171, #dc2626);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease infinite;
+}
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+.dark-mode { --bg: #0a0a0a; --surface: #141414; --surface2: #1e1e1e; --text: #f5f5f5; --text2: #a0a0a0; --border: #2a2a2a; }
+.light-mode { --bg: #fafafa; --surface: #ffffff; --surface2: #f5f5f5; --text: #0a0a0a; --text2: #666666; --border: #e5e5e5; }
+
+.app-root {
+  background: var(--bg);
+  color: var(--text);
+  transition: background 0.3s, color 0.3s;
+}
+.surface-card { background: var(--surface); border-color: var(--border); }
+.surface-card-2 { background: var(--surface2); }
+.text-secondary { color: var(--text2) !important; }
+
+.platform-card {
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+.platform-card:hover {
+  transform: translateY(-4px);
+  border-color: #dc2626 !important;
+  box-shadow: 0 8px 25px rgba(220,38,38,0.15);
+}
+.platform-card.selected {
+  border-color: #dc2626 !important;
+  background: rgba(220,38,38,0.08);
+  box-shadow: 0 0 20px rgba(220,38,38,0.2);
+}
+
+.danger-btn {
+  background: linear-gradient(135deg, #dc2626, #b91c1c);
+  transition: all 0.2s ease;
+}
+.danger-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(220,38,38,0.4); }
+.danger-btn:active { transform: translateY(0); }
+
+.input-field {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  transition: border-color 0.2s;
+}
+.input-field:focus { border-color: #dc2626; outline: none; box-shadow: 0 0 0 3px rgba(220,38,38,0.1); }
+.input-field::placeholder { color: var(--text2); }
+
+.custom-checkbox {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface2);
+  cursor: pointer;
+  position: relative;
+  flex-shrink: 0;
+}
+.custom-checkbox:checked {
+  background: #dc2626;
+  border-color: #dc2626;
+}
+.custom-checkbox:checked::after {
+  content: '✓';
+  color: white;
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.scanner-line {
+  position: absolute;
+  left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #dc2626, transparent);
+  animation: scanner 2s linear infinite;
+}
+
+.terminal-text {
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+}
+</style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div id="app" class="app-root dark-mode h-full overflow-auto" style="font-family: 'Outfit', sans-serif;"><!-- Dark mode toggle --> <button id="darkToggle" onclick="toggleDarkMode()" class="fixed top-4 right-4 z-50 p-2.5 rounded-xl surface-card border" style="border-color: var(--border);"> <i data-lucide="moon" class="w-5 h-5" id="darkIcon"></i> </button> <!-- PAGE 1: Landing -->
+   <div id="page1" class="min-h-full flex flex-col items-center justify-center px-4 py-16">
+    <div class="max-w-3xl w-full text-center"><!-- Logo -->
+     <div class="fade-up mb-8 inline-flex items-center gap-3 px-5 py-2.5 rounded-full surface-card border" style="border-color: var(--border);">
+      <div class="w-8 h-8 rounded-lg bg-red-600 flex items-center justify-center"><i data-lucide="trash-2" class="w-4 h-4 text-white"></i>
+      </div><span class="font-bold tracking-wide text-sm">DIGITAL PURGE</span> <span class="text-xs px-2 py-0.5 rounded-full bg-red-600/20 text-red-500 font-semibold">v3.0</span>
+     </div>
+     <h1 id="mainTitle" class="fade-up-d1 text-4xl md:text-6xl font-black leading-tight mb-6 tracking-tight">Delete Your Digital<br>
+       Presence <span class="text-red-500">Permanently</span></h1>
+     <p id="mainSubtitle" class="fade-up-d2 text-lg md:text-xl max-w-xl mx-auto mb-10" style="color: var(--text2);">Remove your accounts from the internet in seconds. No traces left behind.</p>
+     <div class="fade-up-d3 flex flex-col sm:flex-row gap-3 justify-center items-center mb-16"><button onclick="goToPage(2)" class="danger-btn pulse-glow text-white font-bold px-10 py-4 rounded-2xl text-lg flex items-center gap-3"> <i data-lucide="zap" class="w-5 h-5"></i> Start Deletion </button> <span class="text-xs" style="color: var(--text2);">Free • No signup required</span>
+     </div><!-- Stats -->
+     <div class="fade-up-d4 grid grid-cols-3 gap-4 max-w-md mx-auto mb-16">
+      <div class="text-center">
+       <div class="text-2xl font-black text-red-500">
+        2.4M+
+       </div>
+       <div class="text-xs" style="color: var(--text2);">
+        Accounts Deleted
+       </div>
+      </div>
+      <div class="text-center">
+       <div class="text-2xl font-black text-red-500">
+        99.9%
+       </div>
+       <div class="text-xs" style="color: var(--text2);">
+        Success Rate
+       </div>
+      </div>
+      <div class="text-center">
+       <div class="text-2xl font-black text-red-500">
+        &lt;30s
+       </div>
+       <div class="text-xs" style="color: var(--text2);">
+        Average Time
+       </div>
+      </div>
+     </div><!-- Platforms preview -->
+     <div class="fade-up-d4">
+      <p class="text-xs mb-4 font-semibold tracking-widest uppercase" style="color: var(--text2);">Supported Platforms</p>
+      <div class="flex flex-wrap justify-center gap-3"><span class="px-4 py-2 rounded-xl surface-card border text-sm flex items-center gap-2" style="border-color: var(--border);">
+        <svg class="w-4 h-4" viewbox="0 0 24 24" fill="currentColor">
+         <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+        </svg> YouTube </span> <span class="px-4 py-2 rounded-xl surface-card border text-sm flex items-center gap-2" style="border-color: var(--border);">
+        <svg class="w-4 h-4" viewbox="0 0 24 24" fill="currentColor">
+         <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z" />
+        </svg> Instagram </span> <span class="px-4 py-2 rounded-xl surface-card border text-sm flex items-center gap-2" style="border-color: var(--border);">
+        <svg class="w-4 h-4" viewbox="0 0 24 24" fill="currentColor">
+         <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+        </svg> X / Twitter </span> <span class="px-4 py-2 rounded-xl surface-card border text-sm flex items-center gap-2" style="border-color: var(--border);">
+        <svg class="w-4 h-4" viewbox="0 0 24 24" fill="currentColor">
+         <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z" />
+        </svg> WhatsApp </span> <span class="px-4 py-2 rounded-xl surface-card border text-sm flex items-center gap-2" style="border-color: var(--border);">
+        <svg class="w-4 h-4" viewbox="0 0 24 24" fill="currentColor">
+         <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.479.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
+        </svg> Telegram </span> <span class="px-4 py-2 rounded-xl surface-card border text-sm flex items-center gap-2" style="border-color: var(--border);">
+        <svg class="w-4 h-4" viewbox="0 0 24 24" fill="currentColor">
+         <path d="M12.525.02c1.31-.02 2.61.01 3.91.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" />
+        </svg> TikTok </span> <span class="px-4 py-2 rounded-xl surface-card border text-sm flex items-center gap-2" style="border-color: var(--border);">
+        <svg class="w-4 h-4" viewbox="0 0 24 24" fill="currentColor">
+         <path d="M20.317 4.3698a19.7913 19.7913 0 0 0-4.8851-1.5152.0741.0741 0 0 0-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 0 0-.0785-.037 19.7363 19.7363 0 0 0-4.8852 1.515.0699.0699 0 0 0-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 0 0 .0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 0 0 .0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 0 0-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 0 1-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 0 1 .0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 0 1 .0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 0 1-.0066.1276 12.2986 12.2986 0 0 1-1.873.8914.0766.0766 0 0 0-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 0 0 .0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 0 0 .0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 0 0-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189z" />
+        </svg> Discord </span>
+      </div>
+     </div>
+    </div>
+   </div><!-- PAGE 2: Platform Selection & Form -->
+   <div id="page2" class="min-h-full px-4 py-12 hidden">
+    <div class="max-w-2xl mx-auto"><button onclick="goToPage(1)" class="mb-8 flex items-center gap-2 text-sm hover:text-red-500 transition-colors" style="color: var(--text2);"> <i data-lucide="arrow-left" class="w-4 h-4"></i> Back </button> <!-- Platform Selection -->
+     <div id="platformSelect">
+      <h2 class="text-2xl font-bold mb-2">Select Platform to Purge</h2>
+      <p class="text-sm mb-8" style="color: var(--text2);">Choose the account you want to permanently delete.</p>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3" id="platformGrid"></div>
+     </div><!-- Form -->
+     <div id="formSection" class="hidden">
+      <div class="flex items-center gap-3 mb-6">
+       <div id="formPlatformIcon" class="w-10 h-10 rounded-xl bg-red-600/10 flex items-center justify-center"></div>
+       <div>
+        <h2 class="text-xl font-bold" id="formPlatformName"></h2>
+        <p class="text-xs" style="color: var(--text2);">Enter your account details for verification</p>
+       </div>
+      </div>
+      <div id="formFields" class="space-y-4"></div>
+      <div id="formCheckboxes" class="mt-6 space-y-3"></div><!-- Profile picture upload -->
+      <div class="mt-6"><label class="block text-sm font-medium mb-2">Upload Profile Picture</label>
+       <div id="uploadArea" onclick="document.getElementById('fileInput').click()" class="surface-card-2 border-2 border-dashed rounded-xl p-6 text-center cursor-pointer hover:border-red-500 transition-colors" style="border-color: var(--border);">
+        <div id="uploadPreview" class="hidden mb-3 flex justify-center">
+         <div class="w-20 h-20 rounded-full overflow-hidden border-2 border-red-500"><img id="previewImg" class="w-full h-full object-cover" alt="Profile preview">
+         </div>
+        </div><i data-lucide="upload" class="w-8 h-8 mx-auto mb-2" style="color: var(--text2);"></i>
+        <p class="text-sm" style="color: var(--text2);" id="uploadText">Click to upload profile picture</p>
+       </div><input type="file" id="fileInput" accept="image/*" class="hidden" onchange="handleFileUpload(event)">
+      </div><button onclick="startDeletion()" class="danger-btn w-full text-white font-bold py-4 rounded-xl mt-8 flex items-center justify-center gap-2 text-lg"> <i data-lucide="trash-2" class="w-5 h-5"></i> Delete Account Permanently </button>
+      <p class="text-center text-xs mt-3" style="color: var(--text2);">⚠️ This action cannot be undone</p>
+     </div>
+    </div>
+   </div><!-- PAGE 3: Processing -->
+   <div id="page3" class="min-h-full flex items-center justify-center px-4 hidden">
+    <div class="max-w-lg w-full">
+     <!-- Countdown Timer Alert -->
+     <div id="timerAlert" class="surface-card border border-red-600 rounded-xl p-4 mb-6 animate-pulse" style="background: rgba(220,38,38,0.1); border-color: #dc2626;">
+      <div class="flex items-center gap-2 mb-2">
+       <i data-lucide="alert-triangle" class="w-5 h-5 text-red-500"></i> <span class="font-bold text-red-500">WARNING: IRREVERSIBLE ACTION</span>
+      </div>
+      <p class="text-sm mb-3" style="color: var(--text2);">Your account will be permanently deleted in:</p>
+      <div class="text-4xl font-mono font-black text-red-500 text-center mb-2" id="countdownTimer">
+       30
+      </div>
+      <p class="text-xs text-center" style="color: var(--text2);">Do not close this window. Do not refresh.</p>
+     </div>
+     <div class="text-center mb-8">
+      <div class="relative w-24 h-24 mx-auto mb-8 rounded-2xl surface-card border flex items-center justify-center" style="border-color: var(--border); animation: pulse 2s infinite;">
+       <div class="scanner-line"></div><i data-lucide="shield-alert" class="w-10 h-10 text-red-500"></i>
+      </div>
+      <h2 class="text-2xl font-bold mb-2">Securely Deleting Account</h2>
+      <p class="text-sm" style="color: var(--text2);">Encrypting and removing all data from our servers</p>
+     </div><!-- Terminal -->
+     <div class="surface-card border rounded-xl p-4 text-left mb-6" style="border-color: var(--border);">
+      <div class="flex items-center gap-2 mb-3">
+       <div class="w-3 h-3 rounded-full bg-red-500 animate-pulse"></div>
+       <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+       <div class="w-3 h-3 rounded-full bg-green-500"></div><span class="text-xs ml-2" style="color: var(--text2);">secure_erase_protocol_v4.2.1</span>
+      </div>
+      <div id="terminalOutput" class="terminal-text space-y-1 max-h-48 overflow-y-auto bg-black/20 p-3 rounded border border-red-500/20" style="font-size: 11px;"></div>
+     </div><!-- Progress -->
+     <div class="mb-3">
+      <div class="flex justify-between mb-1">
+       <span class="text-xs font-semibold">Deletion Progress</span> <span id="progressText" class="text-xs font-mono text-red-500 font-bold">0%</span>
+      </div>
+      <div class="w-full rounded-full h-4 surface-card-2 overflow-hidden border border-red-500/30">
+       <div id="progressBar" class="progress-bar-fill h-full rounded-full" style="width:0%"></div>
+      </div>
+     </div><!-- Data Preview -->
+     <div id="dataPreview" class="surface-card-2 border rounded-lg p-3 mt-4 text-xs" style="border-color: var(--border);">
+      <div class="font-semibold mb-2 text-red-400">
+       Data Being Erased:
+      </div>
+      <div id="dataPreviewContent" class="space-y-1" style="color: var(--text2); max-height: 120px; overflow-y-auto;"></div>
+     </div><!-- Control Button --> <button id="pauseBtn" onclick="togglePause()" class="w-full mt-4 px-4 py-2 rounded-lg font-semibold text-sm surface-card border hover:bg-red-600/10 transition-colors" style="border-color: var(--border); color: var(--text);"> ⏸️ PAUSE DELETION (5 sec remaining) </button>
+    </div>
+   </div><!-- PAGE 4: Fake Result -->
+   <div id="page4" class="min-h-full px-4 py-12 hidden">
+    <div class="max-w-2xl mx-auto"><!-- Header -->
+     <div class="text-center mb-8">
+      <div class="w-20 h-20 mx-auto mb-6 rounded-full bg-gradient-to-br from-red-600 to-red-800 flex items-center justify-center shadow-lg" style="box-shadow: 0 0 40px rgba(220,38,38,0.4);"><i data-lucide="check" class="w-10 h-10 text-white"></i>
+      </div>
+      <h2 class="text-4xl md:text-5xl font-black mb-2">Account Permanently Deleted</h2>
+      <p class="text-sm" style="color: var(--text2);">Your digital presence has been completely removed from all servers.</p>
+     </div><!-- Certificate -->
+     <div id="deletionCert" class="surface-card border-2 border-red-600/50 rounded-2xl p-8 mb-8" style="background: linear-gradient(135deg, rgba(220,38,38,0.05), rgba(0,0,0,0.1));">
+      <div class="text-center mb-6">
+       <div class="text-sm font-mono tracking-widest uppercase text-red-500 font-bold mb-2">
+        Deletion Certificate
+       </div>
+       <div class="text-3xl font-mono font-black text-red-600 break-all">
+        DLT-<span id="certCode">0000000000</span>
+       </div>
+      </div>
+      <div class="border-t-2 border-red-600/30 pt-6 space-y-4">
+       <div class="grid grid-cols-2 gap-4 text-xs">
+        <div>
+         <div class="font-semibold text-red-500 mb-1">
+          Deletion Date
+         </div>
+         <div id="delDate" style="color: var(--text2);">
+          —
+         </div>
+        </div>
+        <div>
+         <div class="font-semibold text-red-500 mb-1">
+          Verification
+         </div>
+         <div style="color: var(--text2);">
+          ✓ VERIFIED
+         </div>
+        </div>
+        <div class="col-span-2">
+         <div class="font-semibold text-red-500 mb-1">
+          Status
+         </div>
+         <div style="color: var(--text2);">
+          Account &amp; all associated data permanently erased
+         </div>
+        </div>
+       </div>
+      </div>
+     </div><!-- Deleted Account Info -->
+     <div class="grid md:grid-cols-2 gap-6 mb-8"><!-- Profile Section -->
+      <div class="surface-card border rounded-2xl p-6" style="border-color: var(--border);">
+       <div class="text-center mb-4">
+        <div class="text-sm font-semibold text-red-500 mb-3 uppercase tracking-wide">
+         Deleted Profile
+        </div>
+        <div id="deletedProfilePic" class="w-24 h-24 mx-auto rounded-full overflow-hidden border-4 border-red-600/50 mb-4 grayscale opacity-60"></div>
+        <div class="text-center">
+         <div id="delPlatformName" class="text-lg font-bold mb-1"></div>
+         <div class="text-xs flex items-center justify-center gap-1" style="color: var(--text2);"><i data-lucide="x" class="w-3 h-3 text-red-500"></i> Account Removed
+         </div>
+        </div>
+       </div>
+       <div class="border-t" style="border-color: var(--border); padding-top: 1rem;">
+        <div id="profileDetails" class="space-y-2 text-sm"></div>
+       </div>
+      </div><!-- Data Erased Section -->
+      <div class="surface-card border rounded-2xl p-6" style="border-color: var(--border);">
+       <div class="text-sm font-semibold text-red-500 mb-4 uppercase tracking-wide">
+        Data Erased
+       </div>
+       <div id="erasedData" class="space-y-2 text-sm"></div>
+       <div class="mt-4 pt-4 border-t" style="border-color: var(--border);">
+        <div class="flex items-center gap-2 text-xs" style="color: var(--text2);"><i data-lucide="shield-check" class="w-4 h-4 text-green-500"></i> <span>All data securely wiped with Gutmann algorithm</span>
+        </div>
+       </div>
+      </div>
+     </div><!-- Impact Summary -->
+     <div class="surface-card-2 border rounded-xl p-6 mb-8" style="border-color: var(--border);">
+      <div class="text-sm font-semibold text-red-500 mb-4 uppercase tracking-wide">
+       Impact Summary
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+       <div class="text-center">
+        <div class="text-2xl font-black text-red-500 mb-1" id="impactFollowers">
+         0
+        </div>
+        <div class="text-xs" style="color: var(--text2);">
+         Followers Lost
+        </div>
+       </div>
+       <div class="text-center">
+        <div class="text-2xl font-black text-red-500 mb-1" id="impactContent">
+         0
+        </div>
+        <div class="text-xs" style="color: var(--text2);">
+         Content Removed
+        </div>
+       </div>
+       <div class="text-center">
+        <div class="text-2xl font-black text-red-500 mb-1" id="impactMessages">
+         0
+        </div>
+        <div class="text-xs" style="color: var(--text2);">
+         Messages Deleted
+        </div>
+       </div>
+       <div class="text-center">
+        <div class="text-2xl font-black text-red-500 mb-1">
+         100%
+        </div>
+        <div class="text-xs" style="color: var(--text2);">
+         Trace-Free
+        </div>
+       </div>
+      </div>
+     </div><!-- Warning -->
+     <div class="flex items-start gap-3 p-4 rounded-xl" style="background: rgba(220,38,38,0.1); border: 1px solid rgba(220,38,38,0.3);"><i data-lucide="alert-triangle" class="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5"></i>
+      <div class="text-sm">
+       <div class="font-semibold text-red-500 mb-1">
+        ⚠️ This action was irreversible
+       </div>
+       <p style="color: var(--text2);">Your account and all associated data have been permanently deleted from our servers. This cannot be undone.</p>
+      </div>
+     </div>
+    </div>
+   </div><!-- PAGE 5: April Fools Reveal -->
+   <div id="page5" class="min-h-full flex items-center justify-center px-4 hidden">
+    <div class="max-w-lg w-full text-center">
+     <div class="text-7xl md:text-8xl mb-4 float-anim">
+      😂
+     </div>
+     <h1 id="revealTitle" class="text-4xl md:text-6xl font-black mb-4 bg-gradient-to-r from-red-500 via-yellow-400 to-green-500 bg-clip-text text-transparent">APRIL FOOLS!</h1>
+     <p class="text-lg mb-2" style="color: var(--text2);">Relax, your account is completely safe.</p>
+     <p class="text-sm mb-10" style="color: var(--text2);">This was just a harmless prank. No data was sent anywhere. 🎉</p>
+     <div class="flex flex-col sm:flex-row gap-3 justify-center mb-8"><button onclick="shareWhatsApp()" class="px-6 py-3 rounded-xl font-semibold flex items-center justify-center gap-2 bg-green-600 text-white hover:bg-green-700 transition-colors">
+       <svg class="w-4 h-4" viewbox="0 0 24 24" fill="currentColor">
+        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z" />
+       </svg> Share on WhatsApp </button> <button onclick="shareTelegram()" class="px-6 py-3 rounded-xl font-semibold flex items-center justify-center gap-2 bg-blue-500 text-white hover:bg-blue-600 transition-colors">
+       <svg class="w-4 h-4" viewbox="0 0 24 24" fill="currentColor">
+        <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.479.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
+       </svg> Share on Telegram </button> <button onclick="shareTwitter()" class="px-6 py-3 rounded-xl font-semibold flex items-center justify-center gap-2 surface-card border hover:border-red-500 transition-colors" style="border-color: var(--border);">
+       <svg class="w-4 h-4" viewbox="0 0 24 24" fill="currentColor">
+        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+       </svg> Share on X </button>
+     </div><button onclick="resetAll()" class="px-8 py-3 rounded-xl font-semibold danger-btn text-white flex items-center justify-center gap-2 mx-auto"> <i data-lucide="refresh-cw" class="w-4 h-4"></i> Prank Someone Else </button>
+    </div>
+   </div>
+  </div>
+  <script>
+// State
+let selectedPlatform = null;
+let uploadedImage = null;
+let isDark = true;
+let currentData = {};
+
+const platforms = [
+  { id:'youtube', name:'YouTube', color:'#FF0000',
+    icon:'<svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>',
+    fields:[{id:'channel',label:'Channel Name',placeholder:'e.g. MrBeast'},{id:'subs',label:'Subscribers Count',placeholder:'e.g. 250,000',type:'text'},{id:'views',label:'Total Views',placeholder:'e.g. 10,000,000',type:'text'}],
+    checks:['Delete all videos','Remove all comments','Delete monetization data','Remove channel branding']
+  },
+  { id:'instagram', name:'Instagram', color:'#E1306C',
+    icon:'<svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>',
+    fields:[{id:'username',label:'Username',placeholder:'@yourhandle'},{id:'followers',label:'Followers',placeholder:'e.g. 15,000'},{id:'following',label:'Following',placeholder:'e.g. 500'}],
+    checks:['Delete all posts','Remove all stories','Delete saved collections','Remove followers list']
+  },
+  { id:'twitter', name:'X / Twitter', color:'#000000',
+    icon:'<svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>',
+    fields:[{id:'handle',label:'Handle',placeholder:'@username'},{id:'tweets',label:'Total Tweets',placeholder:'e.g. 12,000'},{id:'followers',label:'Followers',placeholder:'e.g. 5,000'}],
+    checks:['Delete all tweets','Remove all likes','Delete DM history','Remove bookmarks']
+  },
+  { id:'whatsapp', name:'WhatsApp', color:'#25D366',
+    icon:'<svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>',
+    fields:[{id:'phone',label:'Phone Number',placeholder:'+62 812-xxxx-xxxx'},{id:'chats',label:'Number of Chats',placeholder:'e.g. 150'},{id:'groups',label:'Number of Groups',placeholder:'e.g. 30'}],
+    checks:['Delete all chats','Remove from all groups','Delete media files','Remove status history']
+  },
+  { id:'telegram', name:'Telegram', color:'#0088CC',
+    icon:'<svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.479.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>',
+    fields:[{id:'username',label:'Username',placeholder:'@username'},{id:'chats',label:'Number of Chats',placeholder:'e.g. 200'},{id:'groups',label:'Number of Groups',placeholder:'e.g. 50'}],
+    checks:['Delete all messages','Leave all groups','Remove all channels','Delete cloud storage']
+  },
+  { id:'tiktok', name:'TikTok', color:'#000000',
+    icon:'<svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M12.525.02c1.31-.02 2.61.01 3.91.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>',
+    fields:[{id:'username',label:'Username',placeholder:'@username'},{id:'followers',label:'Followers',placeholder:'e.g. 100,000'},{id:'likes',label:'Total Likes',placeholder:'e.g. 2,000,000'}],
+    checks:['Delete all videos','Remove all likes','Delete drafts','Remove followers']
+  },
+  { id:'discord', name:'Discord', color:'#5865F2',
+    icon:'<svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.3698a19.7913 19.7913 0 0 0-4.8851-1.5152.0741.0741 0 0 0-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 0 0-.0785-.037 19.7363 19.7363 0 0 0-4.8852 1.515.0699.0699 0 0 0-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 0 0 .0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 0 0 .0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 0 0-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 0 1-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 0 1 .0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 0 1 .0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 0 1-.0066.1276 12.2986 12.2986 0 0 1-1.873.8914.0766.0766 0 0 0-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 0 0 .0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 0 0 .0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 0 0-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189z"/></svg>',
+    fields:[{id:'username',label:'Username',placeholder:'user#1234'},{id:'servers',label:'Number of Servers',placeholder:'e.g. 25'},{id:'friends',label:'Number of Friends',placeholder:'e.g. 150'}],
+    checks:['Delete all messages','Leave all servers','Remove all friends','Delete Nitro data']
+  }
+];
+
+// Dark mode
+function toggleDarkMode() {
+  const app = document.getElementById('app');
+  isDark = !isDark;
+  app.classList.toggle('dark-mode', isDark);
+  app.classList.toggle('light-mode', !isDark);
+  const icon = document.getElementById('darkIcon');
+  icon.setAttribute('data-lucide', isDark ? 'moon' : 'sun');
+  lucide.createIcons();
+}
+
+// Navigation
+function goToPage(n) {
+  for (let i = 1; i <= 5; i++) {
+    document.getElementById('page' + i).classList.add('hidden');
+  }
+  const page = document.getElementById('page' + n);
+  page.classList.remove('hidden');
+  page.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// Build platform grid
+function buildPlatformGrid() {
+  const grid = document.getElementById('platformGrid');
+  grid.innerHTML = '';
+  platforms.forEach(p => {
+    const div = document.createElement('div');
+    div.className = 'platform-card surface-card border rounded-xl p-4 flex flex-col items-center gap-3 text-center';
+    div.style.borderColor = 'var(--border)';
+    div.dataset.id = p.id;
+    div.innerHTML = `
+      <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background:${p.color}20; color:${p.color};">${p.icon}</div>
+      <span class="font-semibold text-sm">${p.name}</span>
+    `;
+    div.onclick = () => selectPlatform(p.id);
+    grid.appendChild(div);
+  });
+}
+
+function selectPlatform(id) {
+  selectedPlatform = platforms.find(p => p.id === id);
+  document.querySelectorAll('.platform-card').forEach(el => {
+    el.classList.toggle('selected', el.dataset.id === id);
+  });
+  showForm();
+}
+
+function showForm() {
+  if (!selectedPlatform) return;
+  const p = selectedPlatform;
+  document.getElementById('formPlatformIcon').innerHTML = p.icon;
+  document.getElementById('formPlatformIcon').style.color = p.color;
+  document.getElementById('formPlatformName').textContent = p.name + ' Account Deletion';
+  
+  const fieldsDiv = document.getElementById('formFields');
+  fieldsDiv.innerHTML = '';
+  p.fields.forEach(f => {
+    fieldsDiv.innerHTML += `
+      <div>
+        <label class="block text-sm font-medium mb-1.5" for="field_${f.id}">${f.label}</label>
+        <input id="field_${f.id}" type="${f.type||'text'}" placeholder="${f.placeholder}" class="input-field w-full px-4 py-3 rounded-xl text-sm">
+      </div>
+    `;
+  });
+
+  const checksDiv = document.getElementById('formCheckboxes');
+  checksDiv.innerHTML = '<p class="text-sm font-medium mb-1">Deletion Options</p>';
+  p.checks.forEach((c, i) => {
+    checksDiv.innerHTML += `
+      <label class="flex items-center gap-3 cursor-pointer">
+        <input type="checkbox" checked class="custom-checkbox">
+        <span class="text-sm">${c}</span>
+      </label>
+    `;
+  });
+
+  // Reset upload
+  uploadedImage = null;
+  document.getElementById('uploadPreview').classList.add('hidden');
+  document.getElementById('uploadText').textContent = 'Click to upload profile picture';
+
+  document.getElementById('formSection').classList.remove('hidden');
+  document.getElementById('formSection').scrollIntoView({ behavior: 'smooth' });
+  lucide.createIcons();
+}
+
+function handleFileUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    uploadedImage = ev.target.result;
+    document.getElementById('previewImg').src = uploadedImage;
+    document.getElementById('uploadPreview').classList.remove('hidden');
+    document.getElementById('uploadText').textContent = file.name;
+  };
+  reader.readAsDataURL(file);
+}
+
+// Collect form data
+function collectData() {
+  const data = { platform: selectedPlatform.name, profilePic: uploadedImage };
+  selectedPlatform.fields.forEach(f => {
+    const el = document.getElementById('field_' + f.id);
+    data[f.label] = el ? el.value || '—' : '—';
+  });
+  currentData = data;
+}
+
+// Processing
+let isPaused = false;
+let countdownValue = 30;
+
+async function startDeletion() {
+  collectData();
+  goToPage(3);
+  
+  isPaused = false;
+  countdownValue = 30;
+  startCountdown();
+
+  const terminal = document.getElementById('terminalOutput');
+  const bar = document.getElementById('progressBar');
+  const text = document.getElementById('progressText');
+  const dataPreview = document.getElementById('dataPreviewContent');
+  terminal.innerHTML = '';
+
+  const cryptoSteps = [
+    '🔐 Initializing AES-256 encryption...',
+    '⚡ Connecting to secure deletion servers...',
+    '🔑 Exchanging cryptographic keys (TLS 1.3)...',
+    '✓ Secure channel established',
+    '🔍 API authentication for ' + selectedPlatform.name + '...',
+    '✓ Access verified',
+    '📊 Scanning account metadata...',
+    '⏳ Found ' + (Math.floor(Math.random()*8000)+2000) + ' data records',
+    '📁 Analyzing file structure...',
+    '🗑️ Initating permanent deletion protocol',
+    '🔥 Phase 1: Metadata purge started...',
+    '💾 Wiping database entries...',
+    '🎬 Removing video/media files...',
+    '📸 Deleting profile images...',
+    '💬 Erasing message history...',
+    '📅 Removing timeline posts...',
+    '🔗 Breaking all references...',
+    '🔄 Phase 2: Cache clearing...',
+    '🌍 Clearing CDN cache (USA)...',
+    '🌍 Clearing CDN cache (EU)...',
+    '🌍 Clearing CDN cache (APAC)...',
+    '💿 Removing backup copies...',
+    '🔐 Phase 3: Secure overwrite...',
+    '⚙️ Running Gutmann overwrite algorithm...',
+    '⚙️ Random data pass 1/35...',
+    '⚙️ Random data pass 12/35...',
+    '⚙️ Random data pass 24/35...',
+    '⚙️ Random data pass 35/35...',
+    '✓ Sectors securely overwritten',
+    '🔍 Phase 4: Verification...',
+    '✓ Integrity check passed',
+    '📋 Generating deletion report...',
+    '🎖️ Deletion certificate: DLT-' + Math.random().toString(36).substr(2,9).toUpperCase()
+  ];
+
+  // Show some data entries
+  const dataEntries = [
+    'profile_pic: ' + (uploadedImage ? '4.2MB' : 'none'),
+    'followers_count: ' + (currentData[selectedPlatform.fields[1].label] || '0'),
+    'posts: ' + (Math.floor(Math.random()*1000)+100),
+    'messages: ' + (Math.floor(Math.random()*5000)+500),
+    'videos: ' + (Math.floor(Math.random()*500)+50),
+    'friends: ' + (Math.floor(Math.random()*2000)+100),
+  ];
+  dataPreview.innerHTML = dataEntries.map(e => '<div>✓ ' + e + '</div>').join('');
+
+  let pct = 0;
+  let step = 0;
+
+  while (pct < 100) {
+    if (isPaused) {
+      await delay(100);
+      continue;
+    }
+
+    await delay(300 + Math.random() * 400);
+    
+    if (step < cryptoSteps.length) {
+      const line = document.createElement('div');
+      line.textContent = cryptoSteps[step];
+      line.style.color = cryptoSteps[step].includes('✓') ? '#22c55e' : (cryptoSteps[step].includes('Error') ? '#ef4444' : 'var(--text2)');
+      terminal.appendChild(line);
+      terminal.scrollTop = terminal.scrollHeight;
+      step++;
+    }
+
+    pct = Math.min(100, pct + (3 + Math.random() * 8));
+    bar.style.width = pct + '%';
+    text.textContent = Math.floor(pct) + '%';
+  }
+
+  // Final steps
+  await delay(800);
+  const finalLine = document.createElement('div');
+  finalLine.textContent = '✅ ACCOUNT PERMANENTLY DELETED';
+  finalLine.style.color = '#22c55e';
+  finalLine.style.fontWeight = 'bold';
+  terminal.appendChild(finalLine);
+  terminal.scrollTop = terminal.scrollHeight;
+
+  await delay(1500);
+  goToPage(4);
+  showFakeResult();
+}
+
+function startCountdown() {
+  const interval = setInterval(() => {
+    if (!isPaused && countdownValue > 0) {
+      countdownValue--;
+      document.getElementById('countdownTimer').textContent = countdownValue;
+      
+      if (countdownValue === 0) {
+        clearInterval(interval);
+      }
+    }
+  }, 1000);
+}
+
+function togglePause() {
+  isPaused = !isPaused;
+  const btn = document.getElementById('pauseBtn');
+  if (isPaused) {
+    btn.innerHTML = '▶️ RESUME DELETION (' + countdownValue + ' sec remaining)';
+    btn.style.background = 'rgba(34,197,94,0.1)';
+  } else {
+    btn.innerHTML = '⏸️ PAUSE DELETION (' + countdownValue + ' sec remaining)';
+    btn.style.background = '';
+  }
+}
+
+function showFakeResult() {
+  // Generate realistic cert code
+  document.getElementById('certCode').textContent = Math.random().toString(36).substr(2,10).toUpperCase();
+  
+  // Date
+  const now = new Date();
+  document.getElementById('delDate').textContent = now.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  }) + ' ' + now.toLocaleTimeString('en-US', {hour: '2-digit', minute:'2-digit'});
+
+  // Platform name & profile pic
+  document.getElementById('delPlatformName').textContent = selectedPlatform.name + ' Account';
+  if (currentData.profilePic) {
+    document.getElementById('deletedProfilePic').innerHTML = `<img src="${currentData.profilePic}" class="w-full h-full object-cover" alt="Deleted">`;
+  }
+
+  // Profile details
+  let profileHTML = '';
+  selectedPlatform.fields.forEach((f, i) => {
+    const val = currentData[f.label] || '—';
+    profileHTML += `
+      <div class="flex items-center justify-between text-xs border-b pb-2" style="border-color: var(--border);">
+        <span style="color: var(--text2);">${f.label}</span>
+        <span class="font-mono line-through text-red-600">${val}</span>
+      </div>
+    `;
+  });
+  document.getElementById('profileDetails').innerHTML = profileHTML;
+
+  // Erased data checklist
+  let erasedHTML = '';
+  selectedPlatform.checks.forEach(check => {
+    erasedHTML += `
+      <div class="flex items-center gap-2">
+        <i data-lucide="trash-2" class="w-4 h-4 text-red-500 flex-shrink-0"></i>
+        <span class="line-through" style="color: var(--text2);">${check}</span>
+      </div>
+    `;
+  });
+  document.getElementById('erasedData').innerHTML = erasedHTML;
+
+  // Impact numbers (random realistic values)
+  const followers = parseInt(currentData[selectedPlatform.fields[1]?.label] || 0) || Math.floor(Math.random()*50000)+1000;
+  const content = Math.floor(Math.random()*500)+50;
+  const messages = Math.floor(Math.random()*5000)+500;
+  
+  document.getElementById('impactFollowers').textContent = followers.toLocaleString();
+  document.getElementById('impactContent').textContent = content;
+  document.getElementById('impactMessages').textContent = messages;
+
+  lucide.createIcons();
+
+  // Trigger reveal after 2.5s
+  setTimeout(triggerReveal, 2500);
+}
+
+function triggerReveal() {
+  // Add glitch overlay
+  const glitch = document.createElement('div');
+  glitch.className = 'glitch-overlay';
+  document.body.appendChild(glitch);
+
+  // Shake + darken screen
+  document.getElementById('page4').classList.add('shake');
+  document.body.style.background = '#000';
+
+  // Multiple rapid flashes
+  for (let i = 0; i < 4; i++) {
+    setTimeout(() => {
+      document.body.style.background = i % 2 === 0 ? '#000' : 'rgba(220,38,38,0.5)';
+    }, 150 * i);
+  }
+
+  setTimeout(() => {
+    glitch.remove();
+    document.body.style.background = '';
+    goToPage(5);
+    spawnConfetti();
+    playRevealSound();
+    createTextGlitch();
+  }, 800);
+}
+
+function createTextGlitch() {
+  const title = document.getElementById('revealTitle');
+  if (!title) return;
+  
+  const originalText = title.textContent;
+  let glitchCount = 0;
+  
+  const glitchInterval = setInterval(() => {
+    if (glitchCount > 8) {
+      clearInterval(glitchInterval);
+      title.textContent = originalText;
+      return;
+    }
+    
+    if (glitchCount % 2 === 0) {
+      const chars = originalText.split('');
+      const glitched = chars.map((c, i) => Math.random() > 0.7 ? String.fromCharCode(65 + Math.random() * 26) : c).join('');
+      title.textContent = glitched;
+    } else {
+      title.textContent = originalText;
+    }
+    glitchCount++;
+  }, 100);
+}
+
+function spawnConfetti() {
+  const colors = ['#dc2626','#22c55e','#3b82f6','#f59e0b','#ec4899','#8b5cf6','#06b6d4','#fbbf24'];
+  
+  // Massive confetti burst
+  for (let i = 0; i < 150; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + '%';
+    piece.style.background = colors[Math.floor(Math.random()*colors.length)];
+    piece.style.width = (6 + Math.random()*12) + 'px';
+    piece.style.height = (6 + Math.random()*12) + 'px';
+    piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    piece.style.animationDuration = (2 + Math.random()*4) + 's';
+    piece.style.animationDelay = Math.random() * 0.5 + 's';
+    piece.style.boxShadow = '0 0 ' + (5+Math.random()*10) + 'px ' + piece.style.background;
+    document.body.appendChild(piece);
+    setTimeout(() => piece.remove(), 8000);
+  }
+
+  // Emoji confetti
+  const emojis = ['🎉','🎊','😂','🔥','💯','✨','🌟','🎈'];
+  for (let i = 0; i < 30; i++) {
+    const emoji = document.createElement('div');
+    emoji.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    emoji.style.position = 'fixed';
+    emoji.style.left = Math.random() * 100 + '%';
+    emoji.style.top = '-50px';
+    emoji.style.fontSize = (30 + Math.random()*40) + 'px';
+    emoji.style.animation = `confetti-fall ${2 + Math.random()*3}s linear forwards`;
+    emoji.style.animationDelay = Math.random() * 0.5 + 's';
+    emoji.style.zIndex = '9999';
+    document.body.appendChild(emoji);
+    setTimeout(() => emoji.remove(), 6000);
+  }
+}
+
+function playRevealSound() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    
+    // Epic reveal sound - building up
+    const notes = [
+      { freq: 261.63, duration: 0.05 },   // C
+      { freq: 329.63, duration: 0.05 },   // E
+      { freq: 392.00, duration: 0.05 },   // G
+      { freq: 523.25, duration: 0.1 },    // C (higher)
+      { freq: 659.25, duration: 0.1 },    // E
+      { freq: 783.99, duration: 0.1 },    // G
+      { freq: 1046.50, duration: 0.15 },  // C (even higher)
+      { freq: 1046.50, duration: 0.05 },
+      { freq: 1174.66, duration: 0.2 }    // B
+    ];
+    
+    let time = ctx.currentTime;
+    notes.forEach(note => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = note.freq;
+      
+      gain.gain.setValueAtTime(0.2, time);
+      gain.gain.exponentialRampToValueAtTime(0.001, time + note.duration);
+      
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(time);
+      osc.stop(time + note.duration);
+      
+      time += note.duration;
+    });
+
+    // Add some noise for dramatic effect
+    const bufferSize = ctx.sampleRate * 0.2;
+    const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const noiseData = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      noiseData[i] = Math.random() * 2 - 1;
+    }
+    const noiseSource = ctx.createBufferSource();
+    noiseSource.buffer = noiseBuffer;
+    const noiseGain = ctx.createGain();
+    noiseGain.gain.setValueAtTime(0.05, ctx.currentTime);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+    noiseSource.connect(noiseGain);
+    noiseGain.connect(ctx.destination);
+    noiseSource.start(ctx.currentTime);
+    
+  } catch(e) {}
+}
+
+// Share
+function shareWhatsApp() {
+  const msg = encodeURIComponent("😂 I just got pranked! Try this fake account deletion service: " + window.location.href);
+  window.open('https://wa.me/?text=' + msg, '_blank');
+}
+function shareTelegram() {
+  const msg = encodeURIComponent("😂 April Fools prank - fake account deletion!");
+  window.open('https://t.me/share/url?url=' + encodeURIComponent(window.location.href) + '&text=' + msg, '_blank');
+}
+function shareTwitter() {
+  const msg = encodeURIComponent("I almost believed this fake account deletion service 😂 Happy April Fools! ");
+  window.open('https://twitter.com/intent/tweet?text=' + msg + encodeURIComponent(window.location.href), '_blank');
+}
+
+function resetAll() {
+  selectedPlatform = null;
+  uploadedImage = null;
+  currentData = {};
+  document.querySelectorAll('.platform-card').forEach(el => el.classList.remove('selected'));
+  document.getElementById('formSection').classList.add('hidden');
+  goToPage(1);
+}
+
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// Element SDK
+const defaultConfig = {
+  main_title: 'Delete Your Digital Presence Permanently',
+  main_subtitle: 'Remove your accounts from the internet in seconds. No traces left behind.',
+  reveal_text: 'APRIL FOOLS!',
+  background_color: '#0a0a0a',
+  surface_color: '#141414',
+  text_color: '#f5f5f5',
+  accent_color: '#dc2626',
+  secondary_color: '#666666',
+  font_family: 'Outfit',
+  font_size: 16
+};
+
+async function onConfigChange(config) {
+  const c = key => config[key] || defaultConfig[key];
+  
+  // Text
+  const titleEl = document.getElementById('mainTitle');
+  if (titleEl) {
+    const t = c('main_title');
+    const lastWord = t.split(' ').pop();
+    const rest = t.split(' ').slice(0,-1).join(' ');
+    titleEl.innerHTML = rest + ' <span class="text-red-500">' + lastWord + '</span>';
+  }
+  const subEl = document.getElementById('mainSubtitle');
+  if (subEl) subEl.textContent = c('main_subtitle');
+  const revEl = document.getElementById('revealTitle');
+  if (revEl) revEl.textContent = c('reveal_text');
+
+  // Colors
+  const bg = c('background_color');
+  const surface = c('surface_color');
+  const text = c('text_color');
+  const accent = c('accent_color');
+  const sec = c('secondary_color');
+  
+  document.documentElement.style.setProperty('--bg', bg);
+  document.documentElement.style.setProperty('--surface', surface);
+  document.documentElement.style.setProperty('--text', text);
+  document.documentElement.style.setProperty('--text2', sec);
+  document.documentElement.style.setProperty('--border', sec + '40');
+
+  document.querySelectorAll('.danger-btn').forEach(el => {
+    el.style.background = `linear-gradient(135deg, ${accent}, ${accent}cc)`;
+  });
+  document.querySelectorAll('.text-red-500').forEach(el => {
+    el.style.color = accent;
+  });
+
+  // Font
+  const font = c('font_family');
+  const size = c('font_size');
+  document.getElementById('app').style.fontFamily = `${font}, Outfit, sans-serif`;
+  
+  document.querySelectorAll('h1').forEach(el => el.style.fontSize = `${size * 2.8}px`);
+  document.querySelectorAll('h2').forEach(el => el.style.fontSize = `${size * 1.5}px`);
+  document.querySelectorAll('p, span, label').forEach(el => {
+    if (!el.closest('.terminal-text') && !el.classList.contains('text-7xl')) {
+      el.style.fontSize = `${size * 0.9}px`;
+    }
+  });
+}
+
+window.elementSdk.init({
+  defaultConfig,
+  onConfigChange,
+  mapToCapabilities: (config) => ({
+    recolorables: [
+      { get: () => config.background_color || defaultConfig.background_color, set: v => { config.background_color = v; window.elementSdk.setConfig({background_color:v}); }},
+      { get: () => config.surface_color || defaultConfig.surface_color, set: v => { config.surface_color = v; window.elementSdk.setConfig({surface_color:v}); }},
+      { get: () => config.text_color || defaultConfig.text_color, set: v => { config.text_color = v; window.elementSdk.setConfig({text_color:v}); }},
+      { get: () => config.accent_color || defaultConfig.accent_color, set: v => { config.accent_color = v; window.elementSdk.setConfig({accent_color:v}); }},
+      { get: () => config.secondary_color || defaultConfig.secondary_color, set: v => { config.secondary_color = v; window.elementSdk.setConfig({secondary_color:v}); }}
+    ],
+    borderables: [],
+    fontEditable: { get: () => config.font_family || defaultConfig.font_family, set: v => { config.font_family = v; window.elementSdk.setConfig({font_family:v}); }},
+    fontSizeable: { get: () => config.font_size || defaultConfig.font_size, set: v => { config.font_size = v; window.elementSdk.setConfig({font_size:v}); }}
+  }),
+  mapToEditPanelValues: (config) => new Map([
+    ['main_title', config.main_title || defaultConfig.main_title],
+    ['main_subtitle', config.main_subtitle || defaultConfig.main_subtitle],
+    ['reveal_text', config.reveal_text || defaultConfig.reveal_text]
+  ])
+});
+
+// Init
+buildPlatformGrid();
+lucide.createIcons();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9e60582e00b2ce59',t:'MTc3NTEzODI2NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
